@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matti Salonen — Lead Consultant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0a0a0a;
+  --surface:  #111111;
+  --border:   #1e1e1e;
+  --muted:    #404040;
+  --text:     #f0ede8;
+  --sub:      #7a7672;
+  --accent:   #e8854a;
+  --font-display: 'Syne', sans-serif;
+  --font-mono:    'Space Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-display);
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── Grain overlay ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  opacity: .028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ── Nav ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 56px;
+  mix-blend-mode: normal;
+  transition: background .4s, padding .4s;
+}
+nav.scrolled {
+  background: rgba(10,10,10,.85);
+  backdrop-filter: blur(12px);
+  padding: 16px 56px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-initials {
+  font-family: var(--font-mono);
+  font-size: 13px; letter-spacing: .14em;
+  color: var(--sub); text-transform: uppercase;
+}
+.nav-links { display: flex; gap: 36px; }
+.nav-links a {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--sub); text-decoration: none;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--text); }
+
+/* ── Hero ── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 56px 72px;
+  position: relative; overflow: hidden;
+}
+
+/* Ghost watermark */
+.hero-ghost {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(100px, 17vw, 220px);
+  font-weight: 800;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(240,237,232,.04);
+  white-space: nowrap;
+  user-select: none; pointer-events: none;
+  letter-spacing: -.02em;
+  opacity: 0;
+  transform: scale(.92);
+  transition: opacity 1.6s ease, transform 2.4s cubic-bezier(.16,1,.3,1);
+}
+.hero-ghost.visible { opacity: 1; transform: scale(1.04); }
+
+/* Accent line top-left */
+.hero-accent-line {
+  position: absolute; top: 0; left: 56px;
+  width: 1px; height: 0;
+  background: var(--accent);
+  transition: height 1.2s cubic-bezier(.16,1,.3,1) .3s;
+}
+.hero-accent-line.visible { height: 40%; }
+
+/* Name */
+.hero-name {
+  font-size: clamp(64px, 9.5vw, 128px);
+  font-weight: 800;
+  line-height: .9;
+  letter-spacing: -.03em;
+  color: var(--text);
+  position: relative; z-index: 1;
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+.hero-name .word { display: block; overflow: hidden; }
+.hero-name .char {
+  display: inline-block;
+  transform: translateY(110%);
+  opacity: 0;
+  transition: transform .8s cubic-bezier(.16,1,.3,1), opacity .6s ease;
+}
+.hero-name .char.visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Role */
+.hero-role {
+  font-family: var(--font-mono);
+  font-size: 13px; letter-spacing: .1em; color: var(--sub);
+  text-transform: uppercase;
+  position: relative; z-index: 1;
+  opacity: 0; transform: translateY(16px);
+  transition: opacity .8s ease 1s, transform .8s cubic-bezier(.16,1,.3,1) 1s;
+  margin-bottom: 48px;
+  display: flex; align-items: center; gap: 16px;
+}
+.hero-role::before {
+  content: ''; display: block;
+  width: 32px; height: 1px; background: var(--accent);
+  flex-shrink: 0;
+}
+.hero-role.visible { opacity: 1; transform: translateY(0); }
+
+/* Scroll indicator */
+.scroll-cue {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 14px;
+  opacity: 0;
+  transition: opacity .6s ease 1.6s;
+}
+.scroll-cue.visible { opacity: 1; }
+.scroll-cue-circle {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  animation: bobble 2.4s ease-in-out 2s infinite;
+}
+.scroll-cue-circle svg { color: var(--accent); }
+@keyframes bobble {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+.scroll-cue-label {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: .14em; color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ── Section wrapper ── */
+.section {
+  padding: 100px 56px;
+  border-top: 1px solid var(--border);
+}
+.section-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 64px;
+}
+.section-tag {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: .18em; color: var(--accent);
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-tag::before {
+  content: ''; display: block;
+  width: 20px; height: 1px; background: var(--accent);
+}
+.section-count {
+  font-family: var(--font-mono);
+  font-size: 11px; color: var(--muted); letter-spacing: .06em;
+}
+
+/* ── Horizontal timeline ── */
+.timeline-wrapper {
+  position: relative;
+}
+.timeline-track-bar {
+  height: 1px; background: var(--border);
+  margin-bottom: 48px; position: relative;
+}
+.timeline-track-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 0; background: var(--accent);
+  transition: width 1.2s cubic-bezier(.16,1,.3,1);
+}
+.timeline-years {
+  display: flex; justify-content: space-between;
+  position: absolute; top: -22px; left: 0; right: 0;
+  padding: 0 1%;
+}
+.timeline-year-mark {
+  font-family: var(--font-mono);
+  font-size: 10px; color: var(--muted); letter-spacing: .06em;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.timeline-year-mark::after {
+  content: ''; display: block;
+  width: 1px; height: 8px; background: var(--border);
+}
+.timeline-year-mark.accent-mark { color: var(--accent); }
+.timeline-year-mark.accent-mark::after { background: var(--accent); }
+
+/* Cards scroll container */
+.timeline-scroll {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.exp-card {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 28px 28px 32px;
+  background: var(--surface);
+  position: relative; overflow: hidden;
+  opacity: 0; transform: translateY(24px);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1),
+              border-color .2s, background .2s;
+}
+.exp-card.visible { opacity: 1; transform: translateY(0); }
+.exp-card:hover {
+  border-color: var(--muted);
+  background: #161616;
+}
+.exp-card.current {
+  border-color: var(--accent);
+}
+.exp-card.current::after {
+  content: 'CURRENT';
+  position: absolute; top: 16px; right: 16px;
+  font-family: var(--font-mono);
+  font-size: 9px; letter-spacing: .14em;
+  color: var(--accent); opacity: .8;
+}
+
+/* Card accent bar at top */
+.exp-card.current::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px; background: var(--accent);
+}
+
+.card-period {
+  font-family: var(--font-mono);
+  font-size: 10px; color: var(--muted); letter-spacing: .1em;
+  margin-bottom: 18px;
+}
+.card-role {
+  font-size: 20px; font-weight: 700;
+  color: var(--text); line-height: 1.15;
+  margin-bottom: 6px;
+  letter-spacing: -.01em;
+}
+.card-company {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: .1em;
+  color: var(--accent); text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.card-body {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.card-line {
+  height: 1px; background: var(--border);
+}
+.card-line:last-child { width: 55%; }
+.card-desc {
+  font-family: var(--font-mono);
+  font-size: 11px; color: var(--sub);
+  line-height: 1.7; letter-spacing: .02em;
+}
+
+/* ── Contact ── */
+.contact-section {
+  padding: 100px 56px 80px;
+  border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: end;
+}
+.contact-heading {
+  font-size: clamp(52px, 7vw, 88px);
+  font-weight: 800; line-height: .92;
+  letter-spacing: -.03em; color: var(--text);
+}
+.contact-heading em {
+  font-style: normal; color: var(--accent);
+}
+.contact-links { display: flex; flex-direction: column; gap: 20px; }
+.contact-link {
+  display: flex; align-items: center; gap: 16px;
+  text-decoration: none;
+  padding-bottom: 20px; border-bottom: 1px solid var(--border);
+  transition: border-color .2s;
+}
+.contact-link:last-child { border-bottom: none; padding-bottom: 0; }
+.contact-link:hover { border-color: var(--muted); }
+.contact-link-label {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: .14em; color: var(--muted);
+  text-transform: uppercase; width: 72px; flex-shrink: 0;
+}
+.contact-link-value {
+  font-family: var(--font-mono);
+  font-size: 13px; color: var(--sub); letter-spacing: .04em;
+  transition: color .2s;
+}
+.contact-link:hover .contact-link-value { color: var(--text); }
+.contact-link-arrow {
+  margin-left: auto; color: var(--accent); opacity: 0;
+  font-size: 16px;
+  transition: opacity .2s, transform .2s;
+}
+.contact-link:hover .contact-link-arrow { opacity: 1; transform: translateX(4px); }
+
+/* ── Hero subtitle ── */
+.hero-subtitle {
+  font-family: var(--font-mono);
+  font-size: 14px; line-height: 1.8; color: var(--sub);
+  letter-spacing: .02em;
+  position: relative; z-index: 1;
+  opacity: 0; transform: translateY(16px);
+  transition: opacity .8s ease 1.2s, transform .8s cubic-bezier(.16,1,.3,1) 1.2s;
+  max-width: 520px;
+}
+.hero-subtitle.visible { opacity: 1; transform: translateY(0); }
+
+/* ── About section ── */
+.about-section {
+  padding: 100px 56px;
+  border-top: 1px solid var(--border);
+  max-width: 920px;
+}
+.about-heading {
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 800; line-height: 1.1;
+  letter-spacing: -.02em; color: var(--text);
+  margin-bottom: 32px;
+}
+.about-heading em { color: var(--accent); font-style: normal; }
+.about-body {
+  font-family: var(--font-mono);
+  font-size: 13px; line-height: 1.9; color: var(--sub);
+  letter-spacing: .01em;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.about-body p { margin: 0; }
+.about-highlight {
+  font-family: var(--font-display);
+  font-size: 16px; color: var(--text); font-weight: 600;
+  letter-spacing: -.01em;
+  padding-left: 16px; border-left: 2px solid var(--accent);
+  line-height: 1.6;
+}
+
+/* ── Philosophy / Pillars ── */
+.philosophy-section {
+  padding: 100px 56px;
+  border-top: 1px solid var(--border);
+}
+.philosophy-heading {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: .18em; color: var(--accent);
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 64px;
+}
+.philosophy-heading::before {
+  content: ''; display: block;
+  width: 20px; height: 1px; background: var(--accent);
+}
+.pillars-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+.pillar {
+  padding: 28px 28px 32px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+  opacity: 0; transform: translateY(24px);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1),
+              border-color .2s, background .2s;
+}
+.pillar.visible { opacity: 1; transform: translateY(0); }
+.pillar:hover { border-color: var(--muted); background: #161616; }
+.pillar-number {
+  font-family: var(--font-mono);
+  font-size: 28px; font-weight: 700; color: var(--accent);
+  margin-bottom: 12px; line-height: 1;
+}
+.pillar-title {
+  font-size: 18px; font-weight: 700; color: var(--text);
+  margin-bottom: 12px; letter-spacing: -.01em;
+  line-height: 1.3;
+}
+.pillar-desc {
+  font-family: var(--font-mono);
+  font-size: 12px; line-height: 1.7; color: var(--sub);
+  letter-spacing: .02em;
+}
+
+/* ── Expertise section ── */
+.expertise-section {
+  padding: 100px 56px;
+  border-top: 1px solid var(--border);
+}
+.expertise-heading {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: .18em; color: var(--accent);
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 64px;
+}
+.expertise-heading::before {
+  content: ''; display: block;
+  width: 20px; height: 1px; background: var(--accent);
+}
+.expertise-tiers {
+  display: flex; flex-direction: column; gap: 56px;
+}
+.expertise-tier {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1);
+}
+.expertise-tier.visible { opacity: 1; transform: translateY(0); }
+.tier-label {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: .12em; color: var(--muted);
+  text-transform: uppercase; margin-bottom: 20px;
+}
+.tier-items {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.expertise-item {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+  transition: border-color .2s, background .2s;
+}
+.expertise-item:hover {
+  border-color: var(--accent);
+  background: #161616;
+}
+.expertise-title {
+  font-size: 15px; font-weight: 700; color: var(--text);
+  margin-bottom: 6px; letter-spacing: -.01em;
+}
+.expertise-desc {
+  font-family: var(--font-mono);
+  font-size: 11px; line-height: 1.6; color: var(--sub);
+  letter-spacing: .01em;
+}
+
+/* ── Thought leadership section ── */
+.thought-section {
+  padding: 100px 56px;
+  border-top: 1px solid var(--border);
+  max-width: 920px;
+}
+.thought-heading {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: .18em; color: var(--accent);
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 48px;
+}
+.thought-heading::before {
+  content: ''; display: block;
+  width: 20px; height: 1px; background: var(--accent);
+}
+.thought-empty {
+  font-family: var(--font-mono);
+  font-size: 13px; color: var(--muted);
+  line-height: 1.8; letter-spacing: .02em;
+  padding: 28px; border: 1px dashed var(--border);
+  border-radius: 3px; background: rgba(232,133,74,.02);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .pillars-grid { grid-template-columns: 1fr; }
+  .tier-items { grid-template-columns: 1fr; }
+  .contact-section { grid-template-columns: 1fr; gap: 48px; }
+  .about-section { padding: 64px 32px; }
+  nav { padding: 16px 32px; }
+  .hero { padding: 0 32px 56px; }
+  .section { padding: 64px 32px; }
+}
+
+/* Footer */
+footer {
+  padding: 28px 56px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+footer span {
+  font-family: var(--font-mono);
+  font-size: 10px; color: var(--muted); letter-spacing: .1em;
+}
+
+/* ── Reveal utility ── */
+.reveal {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav id="nav">
+  <div class="nav-initials">M.S. &nbsp;/&nbsp; 2026</div>
+  <div class="nav-links">
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="hero">
+  <div class="hero-ghost" id="heroGhost">MATTI SALONEN</div>
+  <div class="hero-accent-line" id="heroLine"></div>
+
+  <div class="hero-name" id="heroName" aria-label="Matti Salonen">
+    <span class="word" id="word1"></span>
+    <span class="word" id="word2"></span>
+  </div>
+
+  <div class="hero-role" id="heroRole">
+    Delivery as a Growth Engine
+  </div>
+
+  <div class="hero-subtitle" id="heroSubtitle">
+    Technical leader bridging engineering rigor and business acumen.<br>
+    Transform how organizations run delivery projects.
+  </div>
+
+  <div class="scroll-cue" id="scrollCue">
+    <div class="scroll-cue-circle">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M7 2v10M3 8l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span class="scroll-cue-label">Scroll to explore</span>
+  </div>
+</section>
+
+<!-- About -->
+<section class="about-section" id="about">
+  <h2 class="about-heading reveal">
+    Building <em>growth</em> through delivery
+  </h2>
+  <div class="about-body reveal" style="transition-delay:.15s">
+    <p>
+      I'm a technical leader obsessed with one idea: delivery builds trust, and trust enables growth. For 12+ years, I've run complex projects across enterprise software, data modernization, and AI integration—not as a task manager, but as a strategic partner focused on understanding customer needs and positioning the next phase of partnership.
+    </p>
+    <p class="about-highlight">
+      I don't accept that great outcomes are personality-dependent. I systematize what works: building frameworks, tools, and processes that scale success without the founder syndrome.
+    </p>
+    <p>
+      My unfair advantage is fluency in both technical and business language. I have credibility with engineers because I understand constraints deeply. I can translate those constraints into business impact for stakeholders. That intersection—rigorous delivery + business acumen—is where I operate.
+    </p>
+  </div>
+</section>
+
+<!-- Philosophy -->
+<section class="philosophy-section">
+  <h2 class="philosophy-heading reveal">Three pillars</h2>
+  <div class="pillars-grid">
+    <div class="pillar reveal" style="transition-delay:.05s">
+      <div class="pillar-number">1</div>
+      <div class="pillar-title">Delivery builds trust</div>
+      <div class="pillar-desc">
+        Every customer interaction is an opportunity to understand needs and position the next phase. Delivery and growth aren't separate functions—they're the same function.
+      </div>
+    </div>
+    <div class="pillar reveal" style="transition-delay:.15s">
+      <div class="pillar-number">2</div>
+      <div class="pillar-title">Systematize what works</div>
+      <div class="pillar-desc">
+        Build tools and frameworks to scale success. PM frameworks, AI agents, training systems. Systems thinking separates leaders from doers.
+      </div>
+    </div>
+    <div class="pillar reveal" style="transition-delay:.25s">
+      <div class="pillar-number">3</div>
+      <div class="pillar-title">Bridge technical and business</div>
+      <div class="pillar-desc">
+        Fluency in both languages is rare. It's your unfair advantage: credibility with engineers, impact translation for stakeholders, and the ability to shape strategy.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Expertise -->
+<section class="expertise-section">
+  <h2 class="expertise-heading reveal">Core expertise</h2>
+  <div class="expertise-tiers">
+
+    <div class="expertise-tier reveal" style="transition-delay:.05s">
+      <div class="tier-label">⚡ Signature skill</div>
+      <div class="tier-items">
+        <div class="expertise-item">
+          <div class="expertise-title">Agentic PM & AI Integration</div>
+          <div class="expertise-desc">Built AI agents and tools to scale organizational processes. Fluent in agent design, RAG systems, orchestration, and practical AI implementation.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="expertise-tier reveal" style="transition-delay:.15s">
+      <div class="tier-label">🎯 Core strengths</div>
+      <div class="tier-items">
+        <div class="expertise-item">
+          <div class="expertise-title">Delivery Leadership in Constraints</div>
+          <div class="expertise-desc">Fixed-price, complex, multi-stakeholder projects. Thrives under pressure; builds team trust in chaos.</div>
+        </div>
+        <div class="expertise-item">
+          <div class="expertise-title">Presales & Sales Engineering</div>
+          <div class="expertise-desc">Proposal strategy, account management, upsell positioning. The rare PM who can run presales and delivery.</div>
+        </div>
+        <div class="expertise-item">
+          <div class="expertise-title">PM Frameworks & Role Definition</div>
+          <div class="expertise-desc">7-archetype PM framework. Intellectual contribution to how teams organize and scale delivery.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="expertise-tier reveal" style="transition-delay:.25s">
+      <div class="tier-label">📚 Domain expertise</div>
+      <div class="tier-items">
+        <div class="expertise-item">
+          <div class="expertise-title">Agile Transformation & Team Coaching</div>
+          <div class="expertise-desc">ACSM, SAFe RTE certified. 12+ years building and scaling high-performance teams.</div>
+        </div>
+        <div class="expertise-item">
+          <div class="expertise-title">Data Architecture & Analytics Leadership</div>
+          <div class="expertise-desc">Azure ecosystem, data governance, modernization. Deep technical credibility in data-driven projects.</div>
+        </div>
+        <div class="expertise-item">
+          <div class="expertise-title">Strategic Account Management</div>
+          <div class="expertise-desc">Relationship growth, CRM strategy, multi-year partnership positioning.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Experience -->
+<section class="section" id="experience">
+  <div class="section-header reveal">
+    <div class="section-tag">Work Experience</div>
+    <div class="section-count">4 roles</div>
+  </div>
+
+  <div class="timeline-wrapper reveal">
+    <div class="timeline-track-bar">
+      <div class="timeline-years">
+        <div class="timeline-year-mark">2010</div>
+        <div class="timeline-year-mark">2014</div>
+        <div class="timeline-year-mark">2018</div>
+        <div class="timeline-year-mark">2022</div>
+        <div class="timeline-year-mark accent-mark">Now</div>
+      </div>
+      <div class="timeline-track-fill" id="trackFill"></div>
+    </div>
+
+    <div class="timeline-scroll">
+
+      <div class="exp-card" style="transition-delay:.05s">
+        <div class="card-period">Oct 2010 – Jun 2017</div>
+        <div class="card-role">Technical Project Manager</div>
+        <div class="card-company">Pinja Group &nbsp;·&nbsp; Tampere, Finland</div>
+        <div class="card-desc">
+          Led Once product implementation lifecycle for energy and industrial sector clients. Built cross-functional development teams for mobile applications and ensured stakeholder alignment.
+        </div>
+      </div>
+
+      <div class="exp-card" style="transition-delay:.15s">
+        <div class="card-period">Aug 2017 – Oct 2021</div>
+        <div class="card-role">Software Developer</div>
+        <div class="card-company">Gofore Oyj &nbsp;·&nbsp; Tampere, Finland</div>
+        <div class="card-desc">
+          Full-stack development across multiple industries. Transitioned technical foundation into systems thinking and project leadership.
+        </div>
+      </div>
+
+      <div class="exp-card" style="transition-delay:.25s">
+        <div class="card-period">Aug 2018 – Present</div>
+        <div class="card-role">Technical Project Manager</div>
+        <div class="card-company">Gofore Oyj &nbsp;·&nbsp; Tampere, Pirkanmaa, Finland</div>
+        <div class="card-desc">
+          Managed delivery of software development projects across multiple industries. Bridged engineering teams and business stakeholders through technical translation and strategic communication.
+        </div>
+      </div>
+
+      <div class="exp-card current" style="transition-delay:.35s">
+        <div class="card-period">Sep 2023 – Present</div>
+        <div class="card-role">Lead Consultant</div>
+        <div class="card-company">Gofore Oyj &nbsp;·&nbsp; Turku Metropolitan Area, Remote</div>
+        <div class="card-desc">
+          Leading complex technology delivery engagements across public and private sector. Active in sales, presales, and business development while managing technical project leadership and team scaling.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Education -->
+<section class="section" id="education">
+  <div class="section-header reveal">
+    <div class="section-tag">Education</div>
+    <div class="section-count">3 qualifications</div>
+  </div>
+
+  <div class="timeline-wrapper reveal">
+    <div class="timeline-scroll" style="grid-template-columns: repeat(3, 1fr);">
+
+      <div class="exp-card" style="transition-delay:.05s">
+        <div class="card-period">2009 – 2010</div>
+        <div class="card-role">Information Technology & Data Management</div>
+        <div class="card-company">Valkeasuomi Upper Secondary School &nbsp;·&nbsp; Valkeasuomi</div>
+        <div class="card-desc">
+          Foundation in business systems and analytics. Understanding data infrastructure and organizational systems.
+        </div>
+      </div>
+
+      <div class="exp-card" style="transition-delay:.15s">
+        <div class="card-period">2012</div>
+        <div class="card-role">Vocational Diploma in Programming</div>
+        <div class="card-company">AEL &nbsp;·&nbsp; Helsinki</div>
+        <div class="card-desc">
+          VET qualification in software development. Foundation in systems thinking and technical architecture.
+        </div>
+      </div>
+
+      <div class="exp-card" style="transition-delay:.25s">
+        <div class="card-period">2024 – Present</div>
+        <div class="card-role">Bachelor of Business Administration</div>
+        <div class="card-company">Tampere University of Applied Sciences &nbsp;·&nbsp; Tampere</div>
+        <div class="card-desc">
+          Sales and Marketing specialization. Strategic positioning in digital transformation and organizational leadership.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section class="contact-section" id="contact">
+  <div class="contact-heading reveal">
+    Let's<br><em>connect.</em>
+  </div>
+  <div class="contact-links reveal" style="transition-delay:.15s">
+    <a class="contact-link" href="mailto:matti.salonen.home@gmail.com">
+      <span class="contact-link-label">Email</span>
+      <span class="contact-link-value">matti.salonen.home@gmail.com</span>
+      <span class="contact-link-arrow">→</span>
+    </a>
+    <a class="contact-link" href="https://linkedin.com/in/mattisalonen" target="_blank">
+      <span class="contact-link-label">LinkedIn</span>
+      <span class="contact-link-value">linkedin.com/in/mattisalonen</span>
+      <span class="contact-link-arrow">→</span>
+    </a>
+    <div class="contact-link">
+      <span class="contact-link-label">Location</span>
+      <span class="contact-link-value">Paimio, Finland</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Matti Salonen &nbsp;·&nbsp; CV 2026</span>
+  <span>Lead Consultant &nbsp;·&nbsp; Technical PM</span>
+</footer>
+
+<script>
+  /* ─── Animated intro ─── */
+  const words = ['MATTI', 'SALONEN'];
+
+  function buildChars() {
+    words.forEach((word, wi) => {
+      const el = document.getElementById('word' + (wi+1));
+      word.split('').forEach((ch, ci) => {
+        const span = document.createElement('span');
+        span.className = 'char';
+        span.textContent = ch === ' ' ? '\u00a0' : ch;
+        const baseDelay = wi === 0 ? 0 : (words[0].length * 60 + 80);
+        span.style.transitionDelay = (baseDelay + ci * 60) + 'ms';
+        el.appendChild(span);
+      });
+    });
+  }
+
+  function runIntro() {
+    const word1 = document.getElementById('word1');
+    const word2 = document.getElementById('word2');
+
+    if (!word1 || !word2) {
+      setTimeout(runIntro, 100);
+      return;
+    }
+
+    buildChars();
+
+    void word1.offsetHeight;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.char').forEach(c => c.classList.add('visible'));
+        const heroRole = document.getElementById('heroRole');
+        const heroSubtitle = document.getElementById('heroSubtitle');
+        const heroGhost = document.getElementById('heroGhost');
+        const heroLine = document.getElementById('heroLine');
+        const scrollCue = document.getElementById('scrollCue');
+
+        if (heroRole) heroRole.classList.add('visible');
+        if (heroSubtitle) heroSubtitle.classList.add('visible');
+        if (heroGhost) heroGhost.classList.add('visible');
+        if (heroLine) heroLine.classList.add('visible');
+        if (scrollCue) scrollCue.classList.add('visible');
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runIntro);
+  } else {
+    runIntro();
+  }
+
+  /* ─── Nav scroll state ─── */
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* ─── Intersection reveals ─── */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        if (e.target.classList.contains('timeline-wrapper')) {
+          setTimeout(() => {
+            document.getElementById('trackFill').style.width = '80%';
+          }, 200);
+        }
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal, .exp-card').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
